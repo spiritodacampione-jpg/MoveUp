@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Programma Riparti Leggera</title>
+    <style>
+        :root {
+            --verde: #2ecc71;
+            /* Verde = X Light */
+            --blu: #1e90ff;
+            /* Blu = Light */
+            --gialla: #ffd54a;
+            /* Gialla = Medium */
+            --rossa: #ff4d4f;
+            /* Rossa = Heavy */
+            --nera: #111111;
+            /* Nera = X Heavy */
+            --card-bg: #fbfbfb;
+            --muted: #666;
+            --tab-active-border: #2980b9;
+            /* Colore per il bordo della tab attiva */
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            color: #222;
+            line-height: 1.5;
+            background: #fff;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #1a1a1a;
+            margin: 0 0 8px 0;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #e6e6e6;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        ul {
+            margin: 8px 0 16px 18px;
+            padding: 0;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .badge-band {
+            display: inline-block;
+            font-weight: 700;
+            padding: 4px 8px;
+            margin-left: 10px;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 0.85em;
+            vertical-align: middle;
+        }
+
+        .band-xlight {
+            background: var(--verde);
+        }
+
+        /* Verde - X Light */
+        .band-light {
+            background: var(--blu);
+        }
+
+        /* Blu - Light */
+        .band-medium {
+            background: var(--gialla);
+            color: #111;
+        }
+
+        /* Gialla - Medium (dark text) */
+        .band-heavy {
+            background: var(--rossa);
+        }
+
+        /* Rossa - Heavy */
+        .band-xheavy {
+            background: var(--nera);
+        }
+
+        /* Nera - X Heavy */
+
+        .circuito {
+            border-left: 4px solid #2980b9;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            background: #fff;
+            border-radius: 6px;
+        }
+
+        .esercizio {
+            display: block;
+            margin: 6px 0;
+        }
+
+        table.tracking {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        table.tracking th,
+        table.tracking td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .legend {
+            margin: 10px 0 18px 0;
+            font-size: 0.95em;
+        }
+
+        .legend .sw {
+            display: inline-block;
+            width: 18px;
+            height: 12px;
+            margin-right: 8px;
+            vertical-align: middle;
+            border-radius: 3px;
+            border: 1px solid #ccc;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.95em;
+        }
+
+        /* Stili per le schede */
+        .tabs-container {
+            margin-bottom: 18px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            /* Permette ai bottoni di andare a capo su schermi piccoli */
+            margin-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+            gap: 5px;
+            /* Spazio tra i bottoni */
+        }
+
+        .tab-button {
+            background-color: #f1f1f1;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 10px 15px;
+            transition: background-color 0.3s, border-bottom 0.3s;
+            font-size: 1em;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            margin-bottom: -2px;
+            /* Per far sembrare che il bordo inferiore si fonda con la linea */
+        }
+
+        .tab-button:hover {
+            background-color: #e2e2e2;
+        }
+
+        .tab-button.active {
+            background-color: var(--card-bg);
+            border-bottom: 2px solid var(--tab-active-border);
+            font-weight: bold;
+            color: var(--tab-active-border);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 16px;
+            border: 1px solid #e6e6e6;
+            border-top: none;
+            /* Rimuovi il bordo superiore per fonderlo con i tab button */
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            background: var(--card-bg);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stili per il calcolatore */
+        .calculator-form div {
+            margin-bottom: 10px;
+        }
+
+        .calculator-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .calculator-form input[type="number"],
+        .calculator-form select {
+            width: calc(100% - 20px);
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            /* Include padding e border nella larghezza */
+        }
+
+        .calculator-form button {
+            background-color: var(--blu);
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 10px;
+            margin-right: 10px;
+            /* Spazio tra i bottoni */
+            transition: background-color 0.3s ease;
+        }
+
+        .calculator-form button:hover {
+            background-color: #1a7fe2;
+        }
+
+        .calculator-results {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .calculator-results p {
+            margin-bottom: 8px;
+        }
+
+        .calculator-results strong {
+            color: var(--blu);
+        }
+
+        /* Stili per i messaggi in-page */
+        #in-page-message {
+            background-color: #f44336;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            display: none; /* Inizialmente nascosto */
+        }
+
+
+        @media (max-width:600px) {
+            body {
+                margin: 10px;
+            }
+
+            .badge-band {
+                padding: 3px 6px;
+                font-size: 0.8em;
+            }
+
+            .tab-button {
+                flex-grow: 1;
+                /* Fa sì che i bottoni occupino lo spazio disponibile */
+                text-align: center;
+                padding: 8px 10px;
+                font-size: 0.9em;
+            }
+
+            .calculator-form input[type="number"],
+            .calculator-form select {
+                width: 100%;
+                /* Su mobile, usa tutta la larghezza */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Programma completo</h1>
+    <p class="subtitle">PROGRAMMA “RIPARTI LEGGERA” – 4 SETTIMANE (3 giorni a settimana + 1 bonus facoltativo)</p>
+
+    <div class="card">
+        <p><strong>Obiettivo:</strong> rimettersi in movimento, tonificare gambe-glutei-core-spalle, creare abitudine.</p>
+        <p><strong>Frequenza:</strong> 3 allenamenti a settimana (es. Lun–Mer–Ven) + 1 mini-sessione facoltativa.</p>
+        <p class="muted"><strong>Scelta fascia:</strong> parti con resistenza <span class="badge-band band-light">Blu - Light</span> o <span class="badge-band band-medium">Gialla - Medium</span>. Se l’ultima ripetizione è “facile”, passa alla resistenza successiva.</p>
+
+        <div class="legend">
+            <strong>Legenda fasce (colore → intensità):</strong>
+            <span class="sw" style="background:var(--verde)"></span> Verde - X Light &nbsp;
+            <span class="sw" style="background:var(--blu)"></span> Blu - Light &nbsp;
+            <span class="sw" style="background:var(--gialla); border-color:#e0b000"></span> Gialla - Medium &nbsp;
+            <span class="sw" style="background:var(--rossa)"></span> Rossa - Heavy &nbsp;
+            <span class="sw" style="background:var(--nera)"></span> Nera - X Heavy
+        </div>
+
+        <h3>RISCALDAMENTO (3–4 minuti, sempre)</h3>
+        <ul>
+            <li>🚶 Camminata sul posto o marcia con braccia: 45”</li>
+            <li>💪 Circonduzioni spalle: 10</li>
+            <li>🏋️ Mezzi squat senza banda: 10</li>
+            <li>🦵 Slanci laterali gamba: 8 per lato</li>
+            <li>🍑 Attivazione glutei: ponte glutei senza banda: 10</li>
+        </ul>
+
+        <h3>ESERCIZI (come mettere la banda)</h3>
+        <ul>
+            <li>Gambe/glutei: sopra le ginocchia (mai sulle articolazioni).</li>
+            <li>Spalle/braccia: intorno ai polsi o tra le mani per trazione leggera.</li>
+            <li>Core: intorno ai polsi o alle caviglie a seconda dell’esercizio.</li>
+        </ul>
+    </div>
+
+    <!-- Contenitore delle Schede -->
+    <div class="tabs-container">
+        <div class="tab-buttons">
+            <button class="tab-button" data-week="settimana-1">Settimana 1</button>
+            <button class="tab-button" data-week="settimana-2">Settimana 2</button>
+            <button class="tab-button" data-week="settimana-3">Settimana 3</button>
+            <button class="tab-button" data-week="settimana-4">Settimana 4</button>
+            <button class="tab-button" data-week="bonus">Bonus</button>
+        </div>
+
+        <!-- SETTIMANA 1 Content -->
+        <div id="settimana-1-content" class="tab-content">
+            <h2>SETTIMANA 1 – BASE & TECNICA (2 giri per circuito, recupero 45–60” tra esercizi)</h2>
+
+            <div class="circuito">
+                <h4>Circuito A (lower body + core)</h4>
+                <span class="esercizio">1) 🍑 Ponte glutei con banda sopra le ginocchia – 12 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🏋️ Squat a box/sedia con banda sopra le ginocchia – 10 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 🚶 Camminata laterale “lateral walk” (banda sopra le ginocchia) – 8 passi per lato.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🤸 Dead bug (senza banda) – 8 per lato.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+
+            <div class="circuito">
+                <h4>Circuito B (spalle & glutei)</h4>
+                <span class="esercizio">1) 🐚 Clamshell (a conchiglia) – 12 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🍑 Kickback glutei in quadrupedia (banda sopra le ginocchia) – 10 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 💪 Band pull-apart (banda tra le mani, braccia tese all’altezza petto) – 12 rip.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🧘 Plank su avambracci 20–30”.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- SETTIMANA 2 Content -->
+        <div id="settimana-2-content" class="tab-content">
+            <h2>SETTIMANA 2 – VOLUME & CONTROLLO (2–3 giri, recupero 45”)</h2>
+
+            <div class="circuito">
+                <h4>Circuito A</h4>
+                <span class="esercizio">1) 🍑 Ponte glutei + 2” di stop in alto – 12 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🏋️ Squat – 12 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 🚶 Monster walk avanti/indietro (banda sopra le ginocchia) – 6 + 6 passi.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🤸 Dead bug – 10 per lato.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+
+            <div class="circuito">
+                <h4>Circuito B</h4>
+                <span class="esercizio">1) 🐚 Clamshell – 15 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🍑 Kickback – 12 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 💪 Shoulder external rotation (banda ai polsi, gomiti vicini al busto, apri-chiudi) – 12 rip.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🧘 Plank 30–40”.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- SETTIMANA 3 Content -->
+        <div id="settimana-3-content" class="tab-content">
+            <h2>SETTIMANA 3 – INTENSITÀ & TEMPO (3 giri, recupero 30–45”)</h2>
+
+            <div class="circuito">
+                <h4>Circuito A</h4>
+                <span class="esercizio">1) 🍑 Ponte glutei a 1 gamba (banda sopra ginocchia) – 8 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🏋️ Squat + 3 pulsazioni in basso – 10 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 🚶 Lateral walk – 10 passi per lato.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🤸 Hollow hold (tenuta addominale) 20–30”.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+
+            <div class="circuito">
+                <h4>Circuito B</h4>
+                <span class="esercizio">1) 🍑 Bulgarian bridge – 12 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🦵 Abduzioni in piedi (alzata gamba laterale, banda sopra caviglie) – 12 per lato.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">3) 💪 Band pull-apart lento (3” in apertura) – 12 rip.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🧘 Plank spalle attive 30–40”.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- SETTIMANA 4 Content -->
+        <div id="settimana-4-content" class="tab-content">
+            <h2>SETTIMANA 4 – POWER & FINISHER (3–4 giri, recupero 30”)</h2>
+
+            <div class="circuito">
+                <h4>Circuito A</h4>
+                <span class="esercizio">1) 🍑 Ponte glutei 1½ (salita completa + mezza) – 10 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🏋️‍♀️ Squat jump basso impatto o squat veloce – 10 rip.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 🚶 Monster walk + lateral walk combo – 8 + 8 passi.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🤸 Dead bug con isometria 2” – 10 per lato.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+
+            <div class="circuito">
+                <h4>Circuito B</h4>
+                <span class="esercizio">1) 🐚 Clamshell con tenuta 2” in apertura – 12 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">2) 🍑 Kickback + abduzione (calcio dietro poi apertura) – 10 per lato.
+                    <span class="badge-band band-light">Blu - Light</span>
+                    <span class="badge-band band-medium">Gialla - Medium</span>
+                </span>
+                <span class="esercizio">3) 💪 Row con banda tra le mani – 12 rip.
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                    <span class="badge-band band-light">Blu - Light</span>
+                </span>
+                <span class="esercizio">4) 🧘 Finisher: 30” plank + 30” lateral walk × 2
+                    <span class="badge-band band-xlight">Verde - X Light</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- BONUS Content -->
+        <div id="bonus-content" class="tab-content">
+            <h3>MINI-SESSIONE BONUS (10 minuti, 1 volta a settimana)</h3>
+            <div class="bonus">
+                <p><strong>EMOM 10’ (ogni minuto):</strong></p>
+                <ul>
+                    <li>Minuti dispari: 12 squat con banda</li>
+                    <li>Minuti pari: 12 band pull-apart</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEFATICAMENTO / PROGRESSIONE / SICUREZZA -->
+    <div class="card">
+        <h3>DEFATICAMENTO (2–3 minuti)</h3>
+        <ul>
+            <li>Allungamento glutei, quadricipiti, polpacci, petto/spalle. 20–30” per posizione.</li>
+        </ul>
+
+        <h3>PROGRESSIONE &amp; CONSIGLI</h3>
+        <ul>
+            <li>Se l’ultima ripetizione è troppo facile, passa alla banda successiva o aggiungi 2–3 ripetizioni.</li>
+            <li>Mantieni 1 giorno di riposo tra le sessioni principali (es. Lun–Mer–Ven).</li>
+            <li>Percezione sforzo: 6–7/10.</li>
+            <li>Idratazione e 7–8 ore di sonno.</li>
+        </ul>
+
+        <h3>SICUREZZA</h3>
+        <ul>
+            <li>Muoviti senza dolore; se avverti fastidio, riduci resistenza o range.</li>
+            <li>In post-parto recente o condizioni particolari, chiedi via libera medico/fisioterapista.</li>
+        </ul>
+    </div>
+
+    <!-- TRACKING -->
+    <div class="card">
+        <h3>Foglio di tracking (spunta quando completi)</h3>
+        <table class="tracking" aria-label="Foglio di tracking">
+            <thead>
+                <tr>
+                    <th>Settimana</th>
+                    <th>Giorno 1</th>
+                    <th>Giorno 2</th>
+                    <th>Giorno 3</th>
+                    <th>Bonus</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Settimana 1</td>
+                    <td><input type="checkbox" aria-label="S1 G1"></td>
+                    <td><input type="checkbox" aria-label="S1 G2"></td>
+                    <td><input type="checkbox" aria-label="S1 G3"></td>
+                    <td><input type="checkbox" aria-label="S1 Bonus"></td>
+                </tr>
+                <tr>
+                    <td>Settimana 2</td>
+                    <td><input type="checkbox" aria-label="S2 G1"></td>
+                    <td><input type="checkbox" aria-label="S2 G2"></td>
+                    <td><input type="checkbox" aria-label="S2 G3"></td>
+                    <td><input type="checkbox" aria-label="S2 Bonus"></td>
+                </tr>
+                <tr>
+                    <td>Settimana 3</td>
+                    <td><input type="checkbox" aria-label="S3 G1"></td>
+                    <td><input type="checkbox" aria-label="S3 G2"></td>
+                    <td><input type="checkbox" aria-label="S3 G3"></td>
+                    <td><input type="checkbox" aria-label="S3 Bonus"></td>
+                </tr>
+                <tr>
+                    <td>Settimana 4</td>
+                    <td><input type="checkbox" aria-label="S4 G1"></td>
+                    <td><input type="checkbox" aria-label="S4 G2"></td>
+                    <td><input type="checkbox" aria-label="S4 G3"></td>
+                    <td><input type="checkbox" aria-label="S4 Bonus"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="muted">Suggerimento: stampa questa pagina in PDF (CTRL/CMD + P) oppure salva tra i preferiti e torna a spuntare le caselle.</p>
+    </div>
+
+    <!-- Calcolatore BMR e Calorie -->
+    <div class="card">
+        <h2>Calcolatore Fabbisogno Calorico</h2>
+        <form id="calorie-calculator-form" class="calculator-form">
+            <!-- Messaggio per errori/info -->
+            <div id="in-page-message"></div>
+            <div>
+                <label for="gender">Sesso:</label>
+                <input type="radio" id="male" name="gender" value="male" checked>
+                <label for="male">Uomo</label>
+                <input type="radio" id="female" name="gender" value="female">
+                <label for="female">Donna</label>
+            </div>
+            <div>
+                <label for="age">Età (anni):</label>
+                <input type="number" id="age" min="1" required>
+            </div>
+            <div>
+                <label for="weight">Peso (kg):</label>
+                <input type="number" id="weight" step="0.1" min="1" required>
+            </div>
+            <div>
+                <label for="height">Altezza (cm):</label>
+                <input type="number" id="height" min="1" required>
+            </div>
+            <div>
+                <label for="bodyFat">Percentuale Massa Grassa (%) (opzionale):</label>
+                <input type="number" id="bodyFat" step="0.1" min="5" max="50">
+            </div>
+            <div>
+                <label for="activityLevel">Livello di Attività Fisica:</label>
+                <select id="activityLevel">
+                    <option value="sedentary">Sedentario (poco o nessun esercizio)</option>
+                    <option value="lightlyActive">Leggermente attivo (esercizio leggero/sport 1-3 giorni/settimana)</option>
+                    <option value="moderatelyActive">Moderatamente attivo (esercizio moderato/sport 3-5 giorni/settimana)</option>
+                    <option value="veryActive">Molto attivo (esercizio intenso/sport 6-7 giorni/settimana)</option>
+                    <option value="extraActive">Estremamente attivo (esercizio molto intenso/lavoro fisico)</option>
+                </select>
+            </div>
+            <button type="button" id="calculateBMRButton">Calcola Fabbisogno Calorico</button>
+        </form>
+
+        <div id="calculator-results" class="calculator-results" style="display:none;">
+            <h3>Risultati del Calcolo:</h3>
+            <p>Metabolismo Basale (BMR): <strong id="result-bmr"></strong> kcal/giorno</p>
+            <p>Fabbisogno Calorico Totale Giornaliero (TDEE): <strong id="result-tdee"></strong> kcal/giorno</p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+            <h4>Obiettivi Calorici Stimati:</h4>
+            <p>Per <strong>Mantenimento</strong>: <strong id="result-maintenance"></strong> kcal/giorno</p>
+            <p>Per <strong>Massa (Bulk)</strong>: <strong id="result-bulk"></strong> kcal/giorno</p>
+            <p>Per <strong>Ricomposizione Corporea</strong>: <strong id="result-recomp"></strong> kcal/giorno</p>
+            <p>Per <strong>Definizione/Perdita di peso</strong>: <strong id="result-deficit"></strong> kcal/giorno</p>
+            <p class="muted" style="margin-top: 10px;"><em>Questi valori sono stime e possono variare in base a fattori individuali come la composizione corporea esatta e la genetica. Per una guida personalizzata, consulta un professionista.</em></p>
+        </div>
+    </div>
+
+
+    <div class="card">
+        <h3>Consigli rapidi</h3>
+        <ul>
+            <li>Respira regolare, movimenti controllati, niente dolore articolare.</li>
+            <li>Preferisci 20 minuti fatti bene rispetto a 1 ora improvvisata.</li>
+            <li>Bevi acqua prima/dopo, dormi 7–8 ore: recupero = risultati.</li>
+            <li>Se non conosci uno o piu esercizzi, contattaci a spiritodacampione@gmail.com o cerca il nome dell'esercizio su youtube!</li>
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const inPageMessageDiv = document.getElementById('in-page-message');
+
+            // Funzione per attivare una scheda specifica
+            const activateTab = (targetWeek) => {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+
+                const buttonToActivate = document.querySelector(`.tab-button[data-week="${targetWeek}"]`);
+                const contentToShow = document.getElementById(`${targetWeek}-content`);
+
+                if (buttonToActivate) {
+                    buttonToActivate.classList.add('active');
+                }
+                if (contentToShow) {
+                    contentToShow.classList.add('active');
+                }
+            };
+
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetWeek = button.dataset.week;
+                    activateTab(targetWeek);
+                });
+            });
+
+            // Attiva la prima settimana per impostazione predefinita al caricamento
+            if (tabButtons.length > 0) {
+                activateTab(tabButtons[0].dataset.week);
+            }
+
+
+            // Logica del Calcolatore
+            const calculateBMRButton = document.getElementById('calculateBMRButton');
+            const calculatorResultsDiv = document.getElementById('calculator-results');
+
+            calculateBMRButton.addEventListener('click', () => {
+                const gender = document.querySelector('input[name="gender"]:checked').value;
+                const age = parseFloat(document.getElementById('age').value);
+                const weight = parseFloat(document.getElementById('weight').value);
+                const height = parseFloat(document.getElementById('height').value);
+                const bodyFat = document.getElementById('bodyFat').value === '' ? NaN : parseFloat(document.getElementById('bodyFat').value);
+                const activityLevel = document.getElementById('activityLevel').value;
+
+                if (isNaN(age) || isNaN(weight) || isNaN(height) || age <= 0 || weight <= 0 || height <= 0) {
+                    displayMessage("Per favore, inserisci valori validi e non negativi per Età, Peso e Altezza.", 'error');
+                    calculatorResultsDiv.style.display = 'none'; // Nascondi i risultati se ci sono errori
+                    return;
+                }
+
+                if (!isNaN(bodyFat) && (bodyFat < 5 || bodyFat > 50)) {
+                    displayMessage("La percentuale di massa grassa deve essere tra 5% e 50%.", 'error');
+                    calculatorResultsDiv.style.display = 'none'; // Nascondi i risultati se ci sono errori
+                    return;
+                }
+
+                let bmr;
+                // Formula di Mifflin-St Jeor Equation
+                if (gender === 'male') {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+                } else { // female
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+                }
+
+                let tdeeMultiplier;
+                switch (activityLevel) {
+                    case 'sedentary':
+                        tdeeMultiplier = 1.2;
+                        break;
+                    case 'lightlyActive':
+                        tdeeMultiplier = 1.375;
+                        break;
+                    case 'moderatelyActive':
+                        tdeeMultiplier = 1.55;
+                        break;
+                    case 'veryActive':
+                        tdeeMultiplier = 1.725;
+                        break;
+                    case 'extraActive':
+                        tdeeMultiplier = 1.9;
+                        break;
+                    default:
+                        tdeeMultiplier = 1.2; // Default to sedentary
+                }
+
+                const tdee = bmr * tdeeMultiplier;
+
+                // Calcoli per obiettivi specifici
+                const maintenanceCalories = tdee;
+                const bulkCalories = tdee + 300; // Esempio: +300-500 kcal per il bulk
+                const deficitCalories = tdee - 500; // Esempio: -500 kcal per la perdita di peso
+
+                // Ricomposizione corporea: può variare, qui un esempio di leggero deficit/mantenimento
+                // Se la massa grassa è alta, un leggero deficit può aiutare la ricomposizione.
+                // Se la massa grassa è bassa, il mantenimento o un leggero surplus sono più appropriati.
+                let recompCalories;
+                // Consideriamo un deficit leggero per ricomposizione se la massa grassa è relativamente alta, altrimenti mantenimento.
+                if (!isNaN(bodyFat)) {
+                    if ((gender === 'male' && bodyFat > 15) || (gender === 'female' && bodyFat > 25)) {
+                        recompCalories = tdee - 200; // Leggero deficit
+                    } else {
+                        recompCalories = tdee; // Mantenimento o leggero surplus per costruzione muscolare
+                    }
+                } else {
+                    recompCalories = tdee; // Se % massa grassa non fornita, mantenimento come default
+                }
+
+
+                // Visualizza i risultati
+                document.getElementById('result-bmr').textContent = Math.round(bmr);
+                document.getElementById('result-tdee').textContent = Math.round(tdee);
+                document.getElementById('result-maintenance').textContent = Math.round(maintenanceCalories);
+                document.getElementById('result-bulk').textContent = Math.round(bulkCalories);
+                document.getElementById('result-recomp').textContent = Math.round(recompCalories);
+                document.getElementById('result-deficit').textContent = Math.round(deficitCalories);
+
+                calculatorResultsDiv.style.display = 'block';
+                displayMessage("Calcoli completati!", 'success'); // Messaggio di successo
+            });
+
+            // Funzione per visualizzare messaggi in-page (sostituzione di alert)
+            function displayMessage(message, type) {
+                inPageMessageDiv.textContent = message;
+                inPageMessageDiv.style.backgroundColor = type === 'error' ? '#f44336' : '#4CAF50';
+                inPageMessageDiv.style.display = 'block';
+
+                // Nascondi il messaggio dopo un po'
+                setTimeout(() => {
+                    inPageMessageDiv.style.display = 'none';
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+
+</html>
+
